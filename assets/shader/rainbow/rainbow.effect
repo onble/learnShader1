@@ -77,8 +77,8 @@ void main() {
   // distance 计算两点距离 这里的point是边缘的中心点，v_uv0是每个像素对应的uv坐标
   float mul = distance(v_uv0, point);
   // step函数，参数1 > 参数2 返回0，否则返回1
-  // 这里用step来处理mul，使距离小于0.5的返回值1，大于0.5返回值0
-  mul = step(mul, 0.4);
+  // 大圆-小圆
+  mul = step(distance(v_uv0, point), 0.5) - step(distance(v_uv0, point), 0.4);
   // color * mul 对距离在0.5内的像素点，*= 1，颜色值不变，>0.5 时*= 0，使颜色变黑色
   // 结果就是一个圆
   color *= mul;
