@@ -65,6 +65,23 @@ in vec4 v_color;
   uniform sampler2D texture;
 #endif
 
+float drawHalfCircle(vec2 center, vec2 uv, float radius) {
+  float mul = distance(uv, center);
+  mul = step(mul, radius);
+  return mul;
+  
+}
+
+// 参数：center 圆心
+// uv 像素点坐标
+// radius 圆半径
+// width 线宽
+float drawHalfCircleLine(vec2 center, vec2 uv, float radius, float width) {
+  float c1 = drawHalfCircle(center, uv, radius);
+  float c2 = drawHalfCircle(center, uv, radius - width);
+  return c1 - c2;
+}
+
 void main() {
   // color 是三个浮点数的向量，三个分量可以使用color.x color.y color.z分别访问
   // 也可以color.xy color.xz 作为 vec2 随意组合访问
@@ -74,14 +91,11 @@ void main() {
   vec3 color = vec3(0.0, 1.0, 0.0);
   
   vec2 point = vec2(0.5, 0.0);
-  // distance 计算两点距离 这里的point是边缘的中心点，v_uv0是每个像素对应的uv坐标
-  float mul = distance(v_uv0, point);
-  // step函数，参数1 > 参数2 返回0，否则返回1
-  // 大圆-小圆
-  mul = step(distance(v_uv0, point), 0.5) - step(distance(v_uv0, point), 0.4);
-  // color * mul 对距离在0.5内的像素点，*= 1，颜色值不变，>0.5 时*= 0，使颜色变黑色
-  // 结果就是一个圆
-  color *= mul;
+  
+  float circleline = drawHalfCircleLine(point, v_uv0, 0.5, 0.05);
+  float ret = circleline;
+  color = vec3(0.0, 1.0, 0.0) * ret;
+  
   // gl_FragColor是最终决定每个像素的颜色的值，
   // vec4.xyz 使用上面的color的值，vec4.w 是1.，这个值的意义是透明度，设为1
   vec4 o = vec4(color, 1);
