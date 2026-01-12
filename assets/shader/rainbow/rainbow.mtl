@@ -1,0 +1,17 @@
+{
+  "__type__": "cc.Material",
+  "_name": "rainbow",
+  "_objFlags": 0,
+  "_native": "",
+  "_effectAsset": {
+    "__uuid__": "37c7d06f-606b-4c86-bf03-8b3745616756"
+  },
+  "_techniqueIndex": 0,
+  "_techniqueData": {
+    "0": {
+      "defines": {
+        "USE_TEXTURE": true
+      }
+    }
+  }
+}
