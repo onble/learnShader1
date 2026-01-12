@@ -45,8 +45,6 @@ void main() {
   
   #if USE_TEXTURE
     v_uv0 = a_uv0;
-    // 方案1：在顶点着色器中翻转Y轴（推荐，只计算一次，性能更好）
-    v_uv0.y = 1.0 - v_uv0.y;
   #endif
   
   v_color = a_color;
@@ -91,13 +89,8 @@ void main() {
   vec3 colorgreen = vec3(0.0, 1.0, 0.0);
   vec3 colorblue = vec3(0.0, 0.0, 1.0);
   
-  vec2 point = vec2(0.5, 0.0);
+  vec2 point = vec2(0.5, 1.0);
   
-  // 方案2：若不想改顶点着色器，可在这里翻转Y轴（注释方案1，启用下面这行）
-  // vec2 uv_flipped = v_uv0;
-  // uv_flipped.y = 1.0 - uv_flipped.y;
-  
-  // 使用翻转后的UV计算圆环（方案1用v_uv0，方案2用uv_flipped）
   float circleline1 = drawHalfCircleLine(point, v_uv0, 0.5, 0.05);
   float circleline2 = drawHalfCircleLine(point, v_uv0, 0.45, 0.05);
   float circleline3 = drawHalfCircleLine(point, v_uv0, 0.4, 0.05);
