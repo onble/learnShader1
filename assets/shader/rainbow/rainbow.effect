@@ -66,10 +66,10 @@ in vec4 v_color;
 #endif
 
 float drawHalfCircle(vec2 center, vec2 uv, float radius) {
-  float mul = distance(uv, center);
-  mul = step(mul, radius);
-  return mul;
-  
+  float dis = distance(uv, center);
+  // dis = step(dis,radius);
+  dis = smoothstep(radius, radius - 0.005, dis);
+  return dis;
 }
 
 // 参数：center 圆心
