@@ -18,7 +18,6 @@ techniques:
 
 }%
 
-
 CCProgram vs %{
 precision highp float;
 
@@ -48,11 +47,9 @@ void main() {
   #endif
   
   v_color = a_color;
-  
   gl_Position = pos;
 }
 }%
-
 
 CCProgram fs %{
 precision highp float;
@@ -67,16 +64,14 @@ in vec4 v_color;
   uniform sampler2D texture;
 #endif
 
+// 绘制半圆弧（抗锯齿）
 float drawHalfCircle(vec2 center, vec2 uv, float radius) {
   float dis = distance(uv, center);
   dis = smoothstep(radius, radius - 0.005, dis);
   return dis;
 }
 
-// 参数：center 圆心
-// uv 像素点坐标
-// radius 圆半径
-// width 线宽
+// 绘制半圆弧线条（通过两个半圆相减得到线宽）
 float drawHalfCircleLine(vec2 center, vec2 uv, float radius, float width) {
   float c1 = drawHalfCircle(center, uv, radius);
   float c2 = drawHalfCircle(center, uv, radius - width);
@@ -84,30 +79,66 @@ float drawHalfCircleLine(vec2 center, vec2 uv, float radius, float width) {
 }
 
 void main() {
-  // 定义三色圆环
-  vec3 colorred = vec3(1.0, 0.0, 0.0);
-  vec3 colorgreen = vec3(0.0, 1.0, 0.0);
-  vec3 colorblue = vec3(0.0, 0.0, 1.0);
+  // ========== 1. 定义彩虹7种标准颜色（红橙黄绿青蓝紫） ==========
+  vec3 color_red = vec3(1.0, 0.0, 0.0); // 红
+  vec3 color_orange = vec3(1.0, 0.65, 0.0); // 橙
+  vec3 color_yellow = vec3(1.0, 1.0, 0.0); // 黄
+  vec3 color_green = vec3(0.0, 1.0, 0.0); // 绿
+  vec3 color_cyan = vec3(0.0, 1.0, 1.0); // 青
+  vec3 color_blue = vec3(0.0, 0.0, 1.0); // 蓝
+  vec3 color_purple = vec3(0.5, 0.0, 0.5); // 紫
   
-  vec2 point = vec2(0.5, 1.0);
+  // ========== 2. 彩虹基础参数 ==========
+  vec2 rainbow_center = vec2(0.5, 1); // 彩虹圆心
+  float base_radius = 0.5; // 最外层红色半径
   
-  float circleline1 = drawHalfCircleLine(point, v_uv0, 0.5, 0.05);
-  float circleline2 = drawHalfCircleLine(point, v_uv0, 0.45, 0.05);
-  float circleline3 = drawHalfCircleLine(point, v_uv0, 0.4, 0.05);
+  // ========== 3. 按现实彩虹比例设置各颜色宽度（外宽内窄） ==========
+  float width_red = 0.06; // 红色最宽
+  float width_orange = 0.055; // 橙色
+  float width_yellow = 0.05; // 黄色
+  float width_green = 0.045; // 绿色
+  float width_cyan = 0.04; // 青色
+  float width_blue = 0.035; // 蓝色
+  float width_purple = 0.03; // 紫色最窄
   
-  // 计算最终颜色（仅圆环区域有颜色）
-  vec3 final_rgb = circleline1 * colorred + circleline2 * colorgreen + circleline3 * colorblue;
-  // 计算透明度：所有圆环区域的亮度总和（非圆环区域为0，透明）
-  float final_alpha = circleline1 + circleline2 + circleline3;
+  // ========== 4. 计算各颜色圆环的半径（从外到内依次递减） ==========
+  float radius_red = base_radius;
+  float radius_orange = radius_red - width_red;
+  float radius_yellow = radius_orange - width_orange;
+  float radius_green = radius_yellow - width_yellow;
+  float radius_cyan = radius_green - width_green;
+  float radius_blue = radius_cyan - width_cyan;
+  float radius_purple = radius_blue - width_blue;
   
-  // 最终像素颜色：rgb为圆环颜色，alpha为透明度（非圆环区域alpha=0）
+  // ========== 5. 绘制7色半圆弧 ==========
+  float circle_red = drawHalfCircleLine(rainbow_center, v_uv0, radius_red, width_red);
+  float circle_orange = drawHalfCircleLine(rainbow_center, v_uv0, radius_orange, width_orange);
+  float circle_yellow = drawHalfCircleLine(rainbow_center, v_uv0, radius_yellow, width_yellow);
+  float circle_green = drawHalfCircleLine(rainbow_center, v_uv0, radius_green, width_green);
+  float circle_cyan = drawHalfCircleLine(rainbow_center, v_uv0, radius_cyan, width_cyan);
+  float circle_blue = drawHalfCircleLine(rainbow_center, v_uv0, radius_blue, width_blue);
+  float circle_purple = drawHalfCircleLine(rainbow_center, v_uv0, radius_purple, width_purple);
+  
+  // ========== 6. 混合最终颜色和透明度 ==========
+  // 颜色混合：各颜色只在自己的环带区域显示
+  vec3 final_rgb = circle_red * color_red
+  + circle_orange * color_orange
+  + circle_yellow * color_yellow
+  + circle_green * color_green
+  + circle_cyan * color_cyan
+  + circle_blue * color_blue
+  + circle_purple * color_purple;
+  
+  // 透明度计算：仅彩虹区域不透明，其他区域透明
+  float final_alpha = circle_red + circle_orange + circle_yellow + circle_green + circle_cyan + circle_blue + circle_purple;
+  
+  // 最终像素颜色
   vec4 o = vec4(final_rgb, final_alpha);
   
-  // 可选：如果需要叠加底层纹理的颜色，取消下面两行注释
+  // 可选：叠加底层纹理（取消注释即可）
   // vec4 tex_color = CCSampleTexture(texture, v_uv0);
   // o = mix(tex_color, o, o.a);
   
   gl_FragColor = o;
 }
-
 }%
